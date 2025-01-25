@@ -1,5 +1,2 @@
-def parse(name):
-    print("Hello world!")
-
-def parse(name, date):
+def parse(school, date):
     print("Hello World!")

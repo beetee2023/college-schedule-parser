@@ -1,8 +1,6 @@
-{"Universities" : [
-  {
-    "Name" : "Dalhousie",
+{
+  "Dalhousie" : {
     "Hemisphere" : "Northern",
     "ScheduleURL" : "https://dalonline.dal.ca/PROD/bwskfshd.P_CrseSchd"
   }
-]
 }

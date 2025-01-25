@@ -21,30 +21,26 @@ while True:
 
         case "schools":
             print("Available schools:")
-            for school in schools:
-                for schoolData in schools[school]:
-                    print(schoolData["Name"])
+            for school in schools :
+                print(school)
 
         case "parse":
             if len(command) < 2:
                 while True:
                     name = input("Enter the school name you would like to parse: ")
-                    if name in schools:
+                    if name in schools :
+                        school = schools[name]
                         break
-                    else :
-                        print("Invalid School Name. Please try again.")
+                    print("Invalid School Name. Please try again.")
             else :
-                name = command[1]
+                school = schools[command[1]]
             if len(command) < 3:
                 date = input("Enter the date of the schedule you would like to parse, or leave blank for today: ")
                 if date == "":
                     date = datetime.date.today()
             else :
                 date = command[2]
-            for school in schools:
-                for schoolData in schools[school]:
-                    if name in schoolData["Name"]:
-                        Parse.parse(name, date)
+            Parse.parse(school, date)
 
         case "about":
             print("About the program:")
