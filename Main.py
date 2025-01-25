@@ -63,4 +63,4 @@ while True:
         case _:
             print("Invalid command. Type 'help' to see all commands.\n")
 
-    command = input("Enter a command: ").lower()
+    command = input("Enter a command: ")

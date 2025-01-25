@@ -1,6 +1,7 @@
 {
   "Dalhousie" : {
     "Hemisphere" : "Northern",
+    "LoginURL" : "https://dalonline.dal.ca/PROD/hyhkkxap.P_homepage_sso_kx",
     "ScheduleURL" : "https://dalonline.dal.ca/PROD/bwskfshd.P_CrseSchd"
   }
 }
