@@ -1,20 +1,22 @@
 import getpass
-import requests
+from selenium import webdriver
+from selenium.webdriver.firefox.options import Options
 import html5lib
 import bs4
 from bs4 import BeautifulSoup
 
+
 def parse(school, date):
     webpage = scrape(school, date)
+    print(webpage)
     # TO-DO
 
 def scrape(school, date):
     loginUrl = school["LoginURL"]
     targetUrl = school["ScheduleURL"] + "?start_date_in=" + date.strftime("%m/%d/%Y")
     print("Scraping: " + targetUrl)
-    # Obtain credentials to scrape web schedule
+
     while True:
-        session = requests.Session()
         while True:
             netID = input("Enter Net ID: ")
             password = getpass.getpass()
@@ -23,11 +25,27 @@ def scrape(school, date):
                 break
 
         credentials = {
-            "sid": netID,
+            "UserID": netID,
             "PIN": password,
         }
 
-        # TO-FIX
-        # login = session.post(loginUrl, data=credentials)
-        # response = session.get(targetUrl)
-        # return response.text
+        print("Scraping: " + targetUrl)
+        # Configure firefox for headless scraping
+        options = Options()
+        options.add_argument("--headless")
+        # Log in to schedule webpage
+        driver = webdriver.Firefox(options=options)
+        driver.get(loginUrl)
+        driver.find_element("id", "UserID").send_keys(credentials["UserID"])
+        driver.find_element("id", "PIN").send_keys(credentials["PIN"])
+        driver.find_element("xpath", "//form[@name='loginform']/p/input").click()
+        driver.get(targetUrl)
+
+        # Verify login was successful, then scrape
+        if driver.title != "Dalhousie Online: User Login":
+            page = driver.page_source
+            print("Scrape Successful!")
+            driver.close()
+            return page
+        else :
+            print("Invalid credentials. Please try again.")
