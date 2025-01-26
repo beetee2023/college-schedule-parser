@@ -48,11 +48,9 @@ while True:
                   "a) learn python, and \n"
                   "b) automate the creation of a much nicer schedule than one provided by my university.")
             print("Essentially, it parses the HTML of your given college schedule and converts it into a format that "
-                  "is readable by an online college"
-                  "course scheduler.")
+                  "is readable by an online college course scheduler.")
             print("Once the process is complete, head to 'https://gizmoa.com/college-schedule-maker/', import the "
-                  "file this program created, and bam!"
-                  "Your schedule has been created =)")
+                  "file this program created, and bam! Your schedule has been created =)")
             print("I hope it is useful for whomever may happen across this!")
             print("\t- Braden Tucker, the author of this program.")
 
