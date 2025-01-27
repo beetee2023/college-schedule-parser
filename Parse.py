@@ -32,7 +32,7 @@ def scrape(school, date):
         print("Scraping: " + targetUrl)
         # Configure firefox for headless scraping
         options = Options()
-        # options.add_argument("--headless")
+        options.add_argument("--headless")
         # Log in to schedule webpage
         driver = webdriver.Firefox(options=options)
         driver.get(loginUrl)
@@ -42,7 +42,7 @@ def scrape(school, date):
         driver.get(targetUrl)
 
         # Verify login was successful, then scrape
-        if driver.title != "Dalhousie Online: User Login":
+        try:
             courses = list()
             schedule = driver.find_element("class name", "datadisplaytable")
             courseHyperLinks = schedule.find_elements("tag name", "a")
@@ -55,5 +55,7 @@ def scrape(school, date):
                 courses.append(driver.page_source)
             print("Scrape Successful!")
             return courses
-        else :
-            print("Invalid credentials. Please try again.")
+        except Exception as e:
+            print("Error: Invalid credentials. Please try again.")
+        finally:
+            driver.close()
