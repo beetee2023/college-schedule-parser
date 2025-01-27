@@ -1,15 +1,15 @@
 import getpass
+from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
-import html5lib
-import bs4
-from bs4 import BeautifulSoup
 
 
 def parse(school, date):
-    webpage = scrape(school, date)
-    print(webpage)
     # TO-DO
+    courses = scrape(school, date)
+    for course in courses:
+        parser = BeautifulSoup(course, 'html5lib')
+        print(parser.prettify())
 
 def scrape(school, date):
     loginUrl = school["LoginURL"]
@@ -32,7 +32,7 @@ def scrape(school, date):
         print("Scraping: " + targetUrl)
         # Configure firefox for headless scraping
         options = Options()
-        options.add_argument("--headless")
+        # options.add_argument("--headless")
         # Log in to schedule webpage
         driver = webdriver.Firefox(options=options)
         driver.get(loginUrl)
@@ -43,9 +43,17 @@ def scrape(school, date):
 
         # Verify login was successful, then scrape
         if driver.title != "Dalhousie Online: User Login":
-            page = driver.page_source
+            courses = list()
+            schedule = driver.find_element("class name", "datadisplaytable")
+            courseHyperLinks = schedule.find_elements("tag name", "a")
+            courseURLs = list()
+            for courseHyperLink in courseHyperLinks:
+                courseURLs.append(courseHyperLink.get_attribute("href"))
+
+            for courseURL in courseURLs:
+                driver.get(courseURL)
+                courses.append(driver.page_source)
             print("Scrape Successful!")
-            driver.close()
-            return page
+            return courses
         else :
             print("Invalid credentials. Please try again.")
