@@ -5,11 +5,21 @@ from selenium.webdriver.firefox.options import Options
 
 
 def parse(school, date):
-    # TO-DO
+    csmo = open("Schedule.csmo", "w")
+    # Start csmo creation... with hardcoded starter data check. Scuffed but works
+    csmo.write("{\"dataCheck\":\"69761aa6-de4c-4013-b455-eb2a91fb2b76\",\"saveVersion\":4,\"schedules\":[{")
+
+    # Scrape course data
     courses = scrape(school, date)
     for course in courses:
+        # TO-DO : parse the data
         parser = BeautifulSoup(course, 'html5lib')
         print(parser.prettify())
+
+    # End csmo creation
+    csmo.write("}],\"currentSchedule\":0}")
+    csmo.close()
+    print("Schedule complete! Import at 'https://gizmoa.com/college-schedule-maker/' to view your schedule.")
 
 def scrape(school, date):
     loginUrl = school["LoginURL"]
