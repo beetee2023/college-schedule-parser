@@ -53,16 +53,16 @@ def scrape(school, date):
 
         # Verify login was successful, then scrape
         try:
-            courses = list()
+            courses = set()
             schedule = driver.find_element("class name", "datadisplaytable")
             courseHyperLinks = schedule.find_elements("tag name", "a")
-            courseURLs = list()
+            courseURLs = set()
             for courseHyperLink in courseHyperLinks:
-                courseURLs.append(courseHyperLink.get_attribute("href"))
+                courseURLs.add(courseHyperLink.get_attribute("href"))
 
             for courseURL in courseURLs:
                 driver.get(courseURL)
-                courses.append(driver.page_source)
+                courses.add(driver.page_source)
             print("Scrape Successful!")
             return courses
         except Exception as e:
