@@ -1,6 +1,5 @@
 import getpass
 import json
-from tokenize import String
 
 from bs4 import BeautifulSoup
 from selenium import webdriver
