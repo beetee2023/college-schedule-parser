@@ -50,8 +50,8 @@ def parse(school, date):
         data = tables[1].find("tbody")
         print("Parsing: " + tables[0].find("caption", {"class": "captiontext"}).text)
 
-        if data.findAll("tr")[1].findAll("td")[5].text == 'course' :
-            courseType = "Course"
+        if "Lecture" in data.findAll("tr")[1].findAll("td")[5].text :
+            courseType = "Lecture"
         else :
             courseType = "Lab"
 
