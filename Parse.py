@@ -35,7 +35,15 @@ def parse(school, date):
 
     # Scrape course data
     courses = scrape(school, date)
+
+    # Variable to remove trailing comma
+    comma = False
+    # Parse Course Data
     for course in courses:
+        if comma :
+            csmo.write(",")
+        else :
+            comma = True
         parser = BeautifulSoup(course, 'html5lib')
         body = parser.find("div", {"class": "pagebodydiv"})
         tables = body.findAll("table", {"class": "datadisplaytable"})
@@ -146,9 +154,6 @@ def parse(school, date):
                         print("Invalid color. Please try again.")
 
         csmo.write(json.dumps(courseData))
-        csmo.write(",")
-
-    # TO-DO: Delete trailing comma
 
     # End csmo creation
     csmo.write("]}],\"currentSchedule\":0}")
