@@ -56,16 +56,16 @@ def parse(school, date):
             courseType = "Lab"
 
         time = data.findAll("tr")[1].findAll("td")[1].text
-        if "pm" in time.split("-")[0]:
-            startHour = int(time.split(":")[0]) + 12
+        if "pm" in time.split("-")[0] and int(time.split("-")[1].split(":")[0]) != 12:
+            startHour = int(time.split("-")[0].split(":")[0]) + 12
         else:
-            startHour = int(time.split(":")[0])
-        startMinute = int(time.split(":")[1][0:2])
-        if "pm" in time.split("-")[1]:
-            endHour = int(time.split("-")[1][1:2]) + 12
+            startHour = int(time.split("-")[0].split(":")[0])
+        startMinute = int(time.split("-")[0].split(":")[1].split(" ")[0])
+        if "pm" in time.split("-")[1] and int(time.split("-")[1].split(":")[0]) != 12:
+            endHour = int(time.split("-")[1].split(":")[0]) + 12
         else:
-            endHour = int(time.split("-")[1][1:2])
-        endMinute = int(time.split("-")[1][4:6])
+            endHour = int(time.split("-")[1].split(":")[0])
+        endMinute = int(time.split("-")[1].split(":")[1].split(" ")[0])
 
         daysString = data.findAll("tr")[1].findAll("td")[2].text
         days = [False, False, False, False, False]
