@@ -38,6 +38,8 @@ def parse(school, date):
 
     # Variable to remove trailing comma
     comma = False
+    # Variable to add a unique uid for each entry to allow further customization in the browser
+    uid = 0
     # Parse Course Data
     for course in courses:
         if comma :
@@ -83,11 +85,11 @@ def parse(school, date):
                     days[4] = True
 
         courseData = {
-            "uid" : "",
+            "uid" : uid,
             "type" : "Course",
             "title" : tables[0].find("caption", {"class": "captiontext"}).text,
             "meetingTimes" : [{
-                "uid" : "",
+                "uid" : uid + 1,
                 "courseType" : courseType,
                 "instructor" : data.findAll("tr")[1].findAll("td")[6].text,
                 "location" : data.findAll("tr")[1].findAll("td")[3].text,
@@ -154,6 +156,9 @@ def parse(school, date):
                         print("Invalid color. Please try again.")
 
         csmo.write(json.dumps(courseData))
+
+        # End variable to iterate uid
+        uid += 2
 
     # End csmo creation
     csmo.write("]}],\"currentSchedule\":0}")
