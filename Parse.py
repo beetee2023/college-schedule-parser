@@ -12,26 +12,26 @@ def parse(school, date):
     csmo.write("{\"dataCheck\":\"69761aa6-de4c-4013-b455-eb2a91fb2b76\",\"saveVersion\":4,\"schedules\":[{")
 
     title = input("Enter title, or leave blank for default based on date: ")
-    season = "\"Latest"
+    season = "Latest "
     if title == "":
         if school["Hemisphere"] == "N" :
-            match int(date.strftime("%m")) :
-                case 1, 2, 3, 4 :
-                    season = "\"Winter "
-                case 5, 6, 7, 8 :
-                    season = "\"Summer "
-                case 9, 10, 11, 12 :
-                    season = "\"Fall "
+            match date.month :
+                case 1 | 2 | 3 | 4 :
+                    season = "Winter "
+                case 5 | 6 | 7 | 8 :
+                    season = "Summer "
+                case 9 | 10 | 11 | 12 :
+                    season = "Fall "
         else :
-            match int(date.strftime("%m")):
-                case 1, 2, 3, 4:
-                    season = "\"Fall "
-                case 5, 6, 7, 8:
-                    season = "\"Winter "
-                case 9, 10, 11, 12:
-                    season = "\"Spring "
-        title = season + " " + date.strftime("%Y") + " Course Schedule"
-    csmo.write("\"title\":" + title + "\",\"items\":[")
+            match date.month :
+                case 1 | 2 | 3 | 4:
+                    season = "Summer "
+                case 5 | 6 | 7 | 8:
+                    season = "Winter "
+                case 9 | 10 | 11 | 12:
+                    season = "Spring "
+        title = "\"" + season + date.strftime("%Y") + " Course Schedule\""
+    csmo.write("\"title\":" + title + ",\"items\":[")
 
     # Scrape course data
     courses = scrape(school, date)
