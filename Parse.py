@@ -1,4 +1,7 @@
 import getpass
+import json
+from tokenize import String
+
 from bs4 import BeautifulSoup
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
@@ -9,17 +12,149 @@ def parse(school, date):
     # Start csmo creation... with hardcoded starter data check. Scuffed but works
     csmo.write("{\"dataCheck\":\"69761aa6-de4c-4013-b455-eb2a91fb2b76\",\"saveVersion\":4,\"schedules\":[{")
 
+    title = input("Enter title, or leave blank for default based on date: ")
+    season = "\"Latest"
+    if title == "":
+        if school["Hemisphere"] == "N" :
+            match int(date.strftime("%m")) :
+                case 1, 2, 3, 4 :
+                    season = "\"Winter "
+                case 5, 6, 7, 8 :
+                    season = "\"Summer "
+                case 9, 10, 11, 12 :
+                    season = "\"Fall "
+        else :
+            match int(date.strftime("%m")):
+                case 1, 2, 3, 4:
+                    season = "\"Fall "
+                case 5, 6, 7, 8:
+                    season = "\"Winter "
+                case 9, 10, 11, 12:
+                    season = "\"Spring "
+        title = season + " " + date.strftime("%Y") + " Course Schedule"
+    csmo.write("\"title\":" + title + "\",\"items\":[")
+
     # Scrape course data
     courses = scrape(school, date)
     for course in courses:
-        # TO-DO : parse the data
         parser = BeautifulSoup(course, 'html5lib')
-        print(parser.prettify())
+        body = parser.find("div", {"class": "pagebodydiv"})
+        tables = body.findAll("table", {"class": "datadisplaytable"})
+        data = tables[1].find("tbody")
+        print("Parsing: " + tables[0].find("caption", {"class": "captiontext"}).text)
+
+        if data.findAll("tr")[1].findAll("td")[5].text == 'course' :
+            courseType = "Course"
+        else :
+            courseType = "Lab"
+
+        time = data.findAll("tr")[1].findAll("td")[1].text
+        if "pm" in time.split("-")[0]:
+            startHour = int(time.split(":")[0]) + 12
+        else:
+            startHour = int(time.split(":")[0])
+        startMinute = int(time.split(":")[1][0:2])
+        if "pm" in time.split("-")[1]:
+            endHour = int(time.split("-")[1][1:2]) + 12
+        else:
+            endHour = int(time.split("-")[1][1:2])
+        endMinute = int(time.split("-")[1][4:6])
+
+        daysString = data.findAll("tr")[1].findAll("td")[2].text
+        days = [False, False, False, False, False]
+        for day in daysString:
+            match day:
+                case "M":
+                    days[0] = True
+                case "T":
+                    days[1] = True
+                case "W":
+                    days[2] = True
+                case "R":
+                    days[3] = True
+                case "F":
+                    days[4] = True
+
+        courseData = {
+            "uid" : "",
+            "type" : "Course",
+            "title" : tables[0].find("caption", {"class": "captiontext"}).text,
+            "meetingTimes" : [{
+                "uid" : "",
+                "courseType" : courseType,
+                "instructor" : data.findAll("tr")[1].findAll("td")[6].text,
+                "location" : data.findAll("tr")[1].findAll("td")[3].text,
+                "startHour" : startHour,
+                "startMinute" : startMinute,
+                "endHour" : endHour,
+                "endMinute" : endMinute,
+                "days" : {
+                    "monday" : days[0],
+                    "tuesday" : days[1],
+                    "wednesday" : days[2],
+                    "thursday" : days[3],
+                    "friday" : days[4],
+                    "saturday" : False,
+                    "sunday" : False,
+                }
+            }]
+        }
+
+        while True :
+            colors = json.load(open("colors.json"))
+            color = input(
+                "Please choose a color for this course, either in hex notation, or type 'help' for some predefined "
+                "colors: ")
+            match color.lower() :
+                case "help" :
+                    print("List of default colors:")
+                    print(json.dumps(colors))
+                case "light blue" :
+                    courseData["backgroundColor"] = colors["light blue"]
+                    break
+                case "dark blue" :
+                    courseData["backgroundColor"] = colors["dark blue"]
+                    break
+                case "light yellow" :
+                    courseData["backgroundColor"] = colors["light yellow"]
+                    break
+                case "dark yellow" :
+                    courseData["backgroundColor"] = colors["dark yellow"]
+                    break
+                case "light red" :
+                    courseData["backgroundColor"] = colors["light red"]
+                    break
+                case "dark red" :
+                    courseData["backgroundColor"] = colors["dark red"]
+                    break
+                case "light orange" :
+                    courseData["backgroundColor"] = colors["light orange"]
+                    break
+                case "dark orange" :
+                    courseData["backgroundColor"] = colors["dark orange"]
+                    break
+                case "light green" :
+                    courseData["backgroundColor"] = colors["light green"]
+                    break
+                case "dark green" :
+                    courseData["backgroundColor"] = colors["dark green"]
+                    break
+                case _ :
+                    if color[0] == "#" and color.len() == 7 :
+                        courseData["backgroundColor"] = color
+                        break
+                    else :
+                        print("Invalid color. Please try again.")
+
+        csmo.write(json.dumps(courseData))
+        csmo.write(",")
+
+    # TO-DO: Delete trailing comma
 
     # End csmo creation
-    csmo.write("}],\"currentSchedule\":0}")
+    csmo.write("]}],\"currentSchedule\":0}")
     csmo.close()
-    print("Schedule complete! Import at 'https://gizmoa.com/college-schedule-maker/' to view your schedule.")
+    print("Schedule complete! Import Schedule.csmo at 'https://gizmoa.com/college-schedule-maker/' to view your schedule.")
 
 def scrape(school, date):
     loginUrl = school["LoginURL"]
