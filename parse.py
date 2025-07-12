@@ -11,6 +11,7 @@ from typing import Dict, Any, Set, Optional
 
 from bs4 import BeautifulSoup
 from selenium import webdriver
+import geckodriver_autoinstaller
 from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import WebDriverException, NoSuchElementException
@@ -186,6 +187,12 @@ class ScheduleParser:
                 # Configure Firefox for headless operation
                 options = Options()
                 options.add_argument("--headless")
+
+                # Ensures geckodriver is installed
+                # Check if the current version of geckodriver exists
+                # and if it doesn't exist, download it automatically,
+                # then add geckodriver to path
+                geckodriver_autoinstaller.install()
 
                 with webdriver.Firefox(options=options) as driver:
                     # Login
