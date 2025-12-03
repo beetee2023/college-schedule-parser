@@ -1,7 +1,7 @@
-# University Schedule Parser
+# College Schedule Parser
 
-A Python-based command-line tool that automatically converts university course schedules into .csmo format, making it
-compatible with popular online college schedule makers.
+A Python-based command-line tool that automatically converts course schedules into .csmo format to be imported into
+[College Schedule Maker](https://gizmoa.com/college-schedule-maker/).
 
 ## Features
 
@@ -22,7 +22,7 @@ compatible with popular online college schedule makers.
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/CollegeScheduleParser.git
+   git clone https://github.com/beetee2023/CollegeScheduleParser.git
    cd CollegeScheduleParser
    ```
 
@@ -108,7 +108,7 @@ The parser generates a `Schedule.csmo` file in JSON format that includes:
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+This project is open source and available under the [Mozilla Public License 2.0](LICENSE).
 
 ## Author
 

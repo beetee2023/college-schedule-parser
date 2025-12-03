@@ -80,32 +80,30 @@ class ScheduleParser:
 
         return f'"{title}"'
 
+
+
+    def _parse_single_time(self, time_part: str) -> tuple[int, int]:
+        """Parse a single time part (start or end) into hour and minute."""
+        parts = time_part.strip().split(":")
+        hour = int(parts[0])
+        minute = int(parts[1].split()[0])
+
+        # Convert to 24-hour format if PM
+        if "pm" in time_part.lower() and hour != 12:
+            hour += 12
+        elif "am" in time_part.lower() and hour == 12:
+            hour = 0
+
+        return hour, minute
+
+
     def _parse_time(self, time_str: str) -> tuple[int, int, int, int]:
         """Parse time string into start and end hours/minutes."""
         try:
             start_time, end_time = time_str.split("-")
 
-            # Parse start time
-            start_parts = start_time.strip().split(":")
-            start_hour = int(start_parts[0])
-            start_minute = int(start_parts[1].split()[0])
-
-            # Convert to 24-hour format if PM
-            if "pm" in start_time.lower() and start_hour != 12:
-                start_hour += 12
-            elif "am" in start_time.lower() and start_hour == 12:
-                start_hour = 0
-
-            # Parse end time
-            end_parts = end_time.strip().split(":")
-            end_hour = int(end_parts[0])
-            end_minute = int(end_parts[1].split()[0])
-
-            # Convert to 24-hour format if PM
-            if "pm" in end_time.lower() and end_hour != 12:
-                end_hour += 12
-            elif "am" in end_time.lower() and end_hour == 12:
-                end_hour = 0
+            start_hour, start_minute = self._parse_single_time(start_time)
+            end_hour, end_minute = self._parse_single_time(end_time)
 
             return start_hour, start_minute, end_hour, end_minute
         except (ValueError, IndexError) as e:
